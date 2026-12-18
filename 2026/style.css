@@ -38,3 +38,6 @@ select{appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='ht
 @media(max-width:400px){#about{width:95px;line-height:1.28}nav{gap:13px}.wrap{width:91%}}
 @media(prefers-reduced-motion:reduce){.cover svg{transition:none}}
 dialog{overflow-anchor:none}figure img{height:auto}
+.read{display:inline-block;color:var(--blue);font-size:.94rem;font-weight:500;margin-top:13px}
+.card:hover .read{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:680px){.list .read{display:none}}

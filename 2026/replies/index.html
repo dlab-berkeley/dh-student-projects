@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow">
+<title>Language in Reddit comment threads · Digital Humanities at Berkeley</title>
+<link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="../reader.css">
+<script defer src="../projects.js?v=2"></script><script defer src="../reader.js"></script>
+</head><body data-project="replies">
+<header class="wrap"><a class="brand" href="../"><img src="../dhlogo.png" width="1202" height="279" alt="Digital Humanities at Berkeley"></a><a class="back" href="../">All projects</a></header>
+<main>
+<div class="intro"><div class="wrap"><div class="eyebrow">DH 160 · Summer 2026</div>
+<h1>Language in Reddit comment threads</h1>
+<div class="origin">Student work &nbsp; / &nbsp; Project website and notebook &nbsp; / &nbsp; 15 min read</div></div></div>
+<div class="wrap reading">
+<div class="contents"><nav aria-label="Project sections"><strong>Contents</strong><a href="#research-question">Research question</a>
+<a href="#dataset-and-methods">Dataset and methods</a>
+<a href="#responses-to-the-original-post">Responses to the original post</a>
+<a href="#replies-to-other-commenters">Replies to other commenters</a>
+<a href="#comparison-by-thread-position">Comparison by thread position</a>
+<a href="#close-reading">Close reading</a>
+<a href="#critical-reflection">Critical reflection</a>
+<a href="#selected-references">Selected references</a>
+</nav><button class="print" type="button">Print or save PDF</button></div>
+<article>
+<div class="credit">Selected passages from the student submission, in the authors’ own words. Titles, section headings and captions have been edited. Names and identifying details have been omitted.</div>
+<section id="research-question"><h2>Research question</h2>
+<p>r/LetsNotMeet is a Reddit community where people share stories about encounters that made them feel unsafe, threatened, or afraid. These stories often involve strangers, stalking, suspicious behavior, or situations where the poster believed something could have gone seriously wrong.</p>
+<p>What interested me most was not only the stories themselves, but what happens after someone posts one. Other users respond by deciding what details seem suspicious, whether the poster’s fear seems justified, what they think was actually happening, and sometimes whether another commenter’s explanation makes sense.</p>
+<p>I do not treat r/LetsNotMeet as representative of how everyone interprets fear. It is one specific online community with its own norms, expectations, and ways of speaking. What makes it useful to study is that its interpretive process is unusually visible. Readers leave a written record of how an uncertain firsthand experience becomes described as dangerous, believable, exaggerated, misunderstood, or worthy of concern.</p>
+<p>That process matters beyond Reddit. People regularly have to interpret other people’s accounts of uncertain or threatening experiences: in news stories, witness testimony, online discussions, personal conversations, and public debates. r/LetsNotMeet offers one concentrated case where those judgments can be observed as they develop in real time.</p>
+<p>How do commenters in r/LetsNotMeet use language to interpret, validate, or question stories of threatening firsthand encounters?</p>
+<p>I am especially interested in how readers move from someone else’s description of an event to a judgment about what that event means.</p>
+<p>A threatening encounter rarely comes with complete information. A stranger’s behavior can be read as awkward, suspicious, harmless, or dangerous depending on which details a reader emphasizes. The comments show readers making those interpretive decisions openly and responding to one another’s judgments.</p>
+<p>My argument is that the comment section does more than react to a frightening story. It becomes a second layer of interpretation. Direct responses to the storyteller tend to validate fear and safety concerns, while replies between commenters more often negotiate, refine, or challenge interpretations of what happened.</p></section>
+<section id="dataset-and-methods"><h2>Dataset and methods</h2>
+<p>This project analyzes 100,000 comments from r/LetsNotMeet, drawn from 16,312 different Reddit submissions. Each row in the dataset represents one comment. The main text is stored in the body column, while other metadata includes the comment’s score, parent ID, submission ID, and text length.</p>
+<p>Because my research question focuses on how readers interpret threatening firsthand encounters, I chose to study the comments rather than the original posts themselves. The comments show what happens after a story is told: readers decide which details seem suspicious, whether the poster’s reaction seems justified, what they think may have happened, and whether they agree with other commenters’ interpretations.</p>
+<p>One feature of the dataset became especially important to my analysis: the parent column. Comments whose parent ID begins with t3_ respond directly to the original Reddit submission. I refer to these as top-level comments. Comments whose parent ID begins with t1_ respond to another comment.</p>
+<p>These two groups allowed me to compare how language changes depending on where a comment appears in the discussion.</p>
+<h3>Term weighting</h3>
+<p>I began with TF-IDF, or term frequency–inverse document frequency, using the baseline method introduced in the course. TF-IDF assigns numerical weights to terms based on how strongly they characterize documents within a larger collection of texts.</p>
+<p>My first analysis ranked terms across all 100,000 comments. Some of the highest-ranked words were:</p>
+<p>like + just + people + don + know + think + glad + did + really + guy</p>
+<p>This gave me a broad picture of the corpus, but it also showed an important limitation. A list of highly weighted words does not automatically explain what those words are doing.</p>
+<p>For example, seeing “glad” near the top of the corpus suggested that reassurance or relief might be important in r/LetsNotMeet, but TF-IDF could not tell me whether commenters were saying “glad you’re safe,” “glad you reported it,” or using the word in another context entirely.</p>
+<p>Rather than treating the baseline output as an answer, I used it to decide what comparison might reveal more about my research question.</p>
+<figure><a href="../figures/comment-terms.png" target="_blank" rel="noopener" aria-label="Open full-size chart in a new tab"><img src="../figures/comment-terms.png" alt="Total TF-IDF weights across the comment corpus." width="2367" height="1765" loading="lazy"></a><figcaption>Total TF-IDF weights across the comment corpus.</figcaption></figure>
+<p>My main computational comparison separates comments based on thread position.</p>
+<p>I fit one shared TF-IDF model across the full corpus and then calculated the mean TF-IDF weight of each term for top-level comments and replies. Using one shared vocabulary allowed the two groups to be compared directly.</p>
+<p>The difference was much clearer than in the baseline analysis.</p>
+<details><summary>Student code · Comparing term weights</summary><pre tabindex="0"><code>top_level_mask = analysis_df['comment_type'] == 'Top-level'
+reply_mask = analysis_df['comment_type'] == 'Reply'
+
+top_level_mean = np.asarray(
+    tfidf[top_level_mask.values].mean(axis=0)
+).ravel()
+
+reply_mean = np.asarray(
+    tfidf[reply_mask.values].mean(axis=0)
+).ravel()
+
+comparison_df = pd.DataFrame({
+    'term': feature_names,
+    'top_level_mean': top_level_mean,
+    'reply_mean': reply_mean
+})
+
+comparison_df['difference'] = (
+    comparison_df['top_level_mean'] - comparison_df['reply_mean']
+)
+
+top_level_terms = comparison_df.sort_values(
+    'difference', ascending=False
+).head(20)
+
+reply_terms = comparison_df.sort_values(
+    'difference', ascending=True
+).head(20)
+
+top_level_terms</code></pre></details>
+<h3>Keyword categories</h3>
+<p>I then checked literal word occurrence rates to make sure the difference was not only an effect of TF-IDF weighting. The same pattern remained.</p>
+<p>For example:</p>
+<p>“glad” appeared in about 14.6% of top-level comments compared with 3.4% of replies.</p>
+<p>“agree” appeared in about 1.9% of replies compared with 0.7% of top-level comments.</p>
+<p>I do not treat these keyword groups as automatic classifications. They are better understood as signals that help identify where closer reading may be useful.</p>
+<details><summary>Student code · Coding support and disagreement</summary><pre tabindex="0"><code>validation_terms = [
+    'glad', 'safe', 'creepy', 'terrifying', 'scary'
+]
+
+negotiation_terms = [
+    'agree', 'actually', 'doubt', 'disagree'
+]
+
+validation_pattern = '|'.join(
+    rf'\b{term}\b' for term in validation_terms
+)
+negotiation_pattern = '|'.join(
+    rf'\b{term}\b' for term in negotiation_terms
+)
+
+analysis_df['has_validation_term'] = analysis_df['body'].str.contains(
+    validation_pattern, case=False, na=False, regex=True
+)
+analysis_df['has_negotiation_term'] = analysis_df['body'].str.contains(
+    negotiation_pattern, case=False, na=False, regex=True
+)
+
+summary_plot = (
+    analysis_df.groupby('comment_type')[
+        ['has_validation_term', 'has_negotiation_term']
+    ].mean() * 100
+)
+
+summary_plot.columns = [
+    'Validation / fear terms',
+    'Negotiation / challenge terms'
+]
+
+summary_plot</code></pre></details>
+<p>The computational analysis shows me where to look, but close reading is what allows me to understand what the language actually means.</p>
+<p>I returned to individual comments and looked closely at:</p>
+<p>I used several checks before treating the computational outputs as evidence.</p>
+<p>I compared literal word frequencies with TF-IDF results, checked comment length and score distributions, and repeated the keyword comparison after removing the ten largest discussion threads. The percentages changed by less than about 0.07 percentage points, suggesting that the main pattern was not being driven by only a few unusually active submissions.</p>
+<p>At the same time, I do not treat these methods as neutral. Choosing which groups to compare, which keywords to examine, and which examples to close read all affect what becomes visible.</p>
+<p>For that reason, I treat computational analysis as one stage of interpretation rather than a replacement for it.</p></section>
+<section id="responses-to-the-original-post"><h2>Responses to the original post</h2>
+<p>The strongest pattern in my analysis appeared when I compared top-level comments, which reply directly to the original story, with replies between commenters.</p>
+<p>Top-level comments were more strongly associated with:</p>
+<p>glad + safe + creepy + sorry + hope + terrifying + scary</p>
+<p>These terms are closely connected to emotional reaction, safety, and evaluation of the threatening encounter.</p>
+<p>For example, “glad” appeared in about 14.6% of top-level comments, compared with only about 3.4% of replies. It was approximately 4.35 times more common in direct responses.</p>
+<p>Other terms showed similar differences:</p>
+<p>“terrifying” was about 3.43× more common in top-level comments.</p>
+<p>“safe” was about 2.51× more common.</p>
+<p>“scary” was about 2.35× more common.</p>
+<p>“creepy” was about 2.06× more common.</p>
+<figure><a href="../figures/direct.png" target="_blank" rel="noopener" aria-label="Open full-size chart in a new tab"><img src="../figures/direct.png" alt="Terms with higher mean TF-IDF weights in direct responses." width="2368" height="1765" loading="lazy"></a><figcaption>Terms with higher mean TF-IDF weights in direct responses.</figcaption></figure>
+<p>These results suggest that direct replies frequently do more than acknowledge a story. They evaluate the encounter and respond to the storyteller’s interpretation of danger.</p>
+<p>This does not mean every top-level comment validates the poster. Close reading reveals exceptions and more complicated responses. However, at the scale of the corpus, language related to fear, safety, and reassurance is substantially more visible in direct responses.</p></section>
+<section id="replies-to-other-commenters"><h2>Replies to other commenters</h2>
+<p>Replies between commenters show a different language pattern.</p>
+<p>The most distinctive terms included:</p>
+<p>yeah + think + yes + actually + agree + comment + thought + exactly</p>
+<p>Rather than primarily describing fear or safety, many of these words are markers of interactions between readers.</p>
+<figure><a href="../figures/nested.png" target="_blank" rel="noopener" aria-label="Open full-size chart in a new tab"><img src="../figures/nested.png" alt="Terms with higher mean TF-IDF weights in replies to other commenters." width="2368" height="1765" loading="lazy"></a><figcaption>Terms with higher mean TF-IDF weights in replies to other commenters.</figcaption></figure>
+<p>Some of the clearest differences were:</p>
+<p>“agree” was approximately 2.92× more common in replies than top-level comments.</p>
+<p>“disagree” was approximately 3.59× more common in replies.</p>
+<p>“actually” was about 1.45× more common.</p>
+<p>“doubt” was about 1.34× more common.</p>
+<p>This suggests that replies create a second interpretive space inside the comment section.</p>
+<p>Instead of only asking, “How should I respond to the storyteller?”, commenters are also asking, “Do I agree with how another reader has interpreted this?”</p>
+<p>They confirm explanations, offer alternatives, correct details, introduce personal knowledge, and sometimes reject another commenter’s reading entirely.</p>
+<p>Nested discussion therefore adds another layer to the interpretation of the original story: readers begin interpreting other readers.</p></section>
+<section id="comparison-by-thread-position"><h2>Comparison by thread position</h2>
+<figure><a href="../replies.png" target="_blank" rel="noopener" aria-label="Open full-size chart in a new tab"><img src="../replies.png" alt="Percentage of comments containing a selected term in each category, grouped by thread position." width="2370" height="1765" loading="lazy"></a><figcaption>Percentage of comments containing a selected term in each category, grouped by thread position.</figcaption></figure>
+<p>About 29.4% of top-level comments contained at least one of my selected validation/fear terms, compared with about 11.4% of replies.</p>
+<p>Selected negotiation/challenge terms appeared in about 7.7% of replies, compared with about 4.7% of top-level comments.</p>
+<p>I also repeated the keyword comparison after removing the ten largest discussion threads. The percentages changed by less than about 0.07 percentage points, which suggests that the pattern was not being created by only a few unusually active threads.</p>
+<p>Close reading complicates the pattern rather than simply confirming it. Some top-level comments reinterpret the original event, while some replies strongly validate another reader. Still, thread position appears to shape what kind of interpretive work is most common.</p>
+<p>I do not see these as two fixed categories. There are top-level comments that challenge interpretations and replies that offer reassurance. Instead, they describe a broader tendency in the corpus.</p>
+<p>What changes is the immediate object of interpretation.</p>
+<p>In a direct response, the commenter is primarily responding to the person who experienced the event.</p>
+<p>In a nested reply, the commenter also has another reader's interpretation in front of them. That gives them something else to evaluate.</p>
+<p>The larger finding of this project is therefore not simply that r/LetsNotMeet contains a lot of fearful language.</p>
+<p>What interests me more is the process through which an uncertain event becomes increasingly interpreted.</p>
+<p>A storyteller describes an encounter without necessarily knowing another person's intentions. Readers then identify suspicious details, name the experience as frightening or dangerous, compare it with their own experiences, propose explanations, and respond to competing interpretations.</p>
+<p>Through this process, the comment section can move from:</p>
+<p>The original story remains uncertain, but the discussion around it can become increasingly confident.</p>
+<p>This is why I describe the comments as a second layer of interpretation. They do not simply repeat the story. They help construct what the story comes to mean for the community.</p></section>
+<section id="close-reading"><h2>Close reading</h2>
+<p>The computational analysis showed that certain words and patterns appear more often in different parts of the discussion, but those patterns do not explain themselves.</p>
+<p>A word like “doubt” can signal skepticism in one comment and certainty in another. A phrase like “I’m glad you’re okay” can express sympathy while also reinforcing the idea that the situation was genuinely dangerous.</p>
+<p>For this reason, I returned to individual comments and examined how commenters use evaluative language, certainty, personal experience, advice, and disagreement to make sense of incomplete firsthand accounts.</p>
+<p>Rather than asking only which words appear, I ask:</p>
+<p>What is the commenter doing with those words?</p>
+<aside class="note"><b>Editorial note</b> The original analysis quotes individual comments. This edition retains the author’s interpretation and omits the quoted comments.</aside>
+<h3>Validation and advice</h3>
+<p>This comment directly validates the storyteller’s interpretation of the event.</p>
+<p>This kind of response also shows how commenters can help transform an uncertain experience into a more confident interpretation. The original poster may not know exactly what another person intended, but the commenter responds as if the seriousness of the situation is already established.</p>
+<p>This commenter moves from reacting to one specific story to giving a broader rule about safety.</p>
+<p>Here, intuition becomes a form of knowledge. Even when someone cannot prove that a situation is dangerous, the commenter argues that feeling unsafe is enough reason to act.</p>
+<h3>Agreement and personal experience</h3>
+<p>Replies between commenters often build interpretations by supporting and extending what someone else has already said.</p>
+<p>Here, personal experience becomes evidence. The commenter strengthens an interpretation by connecting the story to something they believe they have seen before.</p>
+<p>These replies show how meaning can develop between readers. Commenters do not only respond to the original story; they also support, extend, and justify one another’s interpretations.</p>
+<h3>Reinterpretation without rejection</h3>
+<p>One of the most interesting comments in my sample validates the storyteller’s fear while also questioning the explanation of what happened.</p>
+<p>The commenter begins by expressing sympathy and describing the situation as frightening, but later says they doubt the person actually intended to follow the storyteller and offers a different explanation for the behavior.</p>
+<p>The commenter accepts the emotional reality of the experience while revising its cause.</p>
+<p>This complicates a simple division between “believing” and “doubting” a storyteller. A reader can accept one part of an account while questioning another.</p>
+<h3>Disagreement and community self-critique</h3>
+<p>Not every commenter accepts the most threatening interpretation of a story.</p>
+<p>This kind of response shows that r/LetsNotMeet is not simply a space where commenters reinforce fear. Some readers also question the community’s own habits of interpretation.</p>
+<h3>What close reading changes</h3>
+<p>The computational results showed broad differences in language, but close reading makes those patterns more complicated.</p>
+<p>The most important distinction is therefore not simply between validation and doubt.</p>
+<p>It is between different kinds of interpretive work:</p>
+<p>validation + reassurance + advice + agreement + reinterpretation + disagreement + critique</p>
+<p>The comment section becomes a place where the meaning of the original event continues to change as readers respond to both the storyteller and one another.</p>
+<p>Commenters do not interpret a threatening story as one single claim. They can validate the storyteller’s fear while questioning the explanation, accept some details while challenging others, or use their own experiences to make an uncertain event seem more understandable.</p></section>
+<section id="critical-reflection"><h2>Critical reflection</h2>
+<p>One of the biggest things I learned from this project is that computational analysis can reveal patterns that would be almost impossible to notice by reading comments one by one.</p>
+<p>Working with 100,000 comments made distant reading useful because it allowed me to see differences in language across the corpus and compare how people responded directly to storytellers versus how they responded to one another.</p>
+<p>At the same time, the computational results did not explain themselves. A term could appear frequently or have a high TF-IDF weight without telling me exactly what that word was doing in context. The word “doubt” became one of the clearest examples of this. Sometimes it challenged an interpretation, but other times it was used to reinforce certainty or tell someone not to question their instincts.</p>
+<p>That changed the way I thought about the relationship between computational analysis and interpretation. The code helped me identify patterns, but close reading was necessary to understand what those patterns actually meant.</p>
+<h3>Interpretive categories</h3>
+<p>This project also made me more aware that computational methods are not completely neutral.</p>
+<p>I made decisions about which comments to compare, which terms to examine more closely, how to group keywords, and which examples to select for close reading. Those choices shaped what became visible in the analysis.</p>
+<p>For example, the categories validation/fear and negotiation/challenge were not categories that existed naturally in the dataset. I created them after examining the TF-IDF results and reading comments in context. They were useful for identifying a larger pattern, but they were still interpretive choices.</p>
+<p>This connects to the hermeneutic ideas we discussed in class. Meaning is not simply extracted from a text as if there is one final answer waiting to be found. Interpretation develops through the interaction between the text, the reader, and the context in which the text is being read.</p>
+<p>My computational outputs became another kind of text that I had to interpret.</p>
+<h3>Hermeneutics</h3>
+<p>My approach to these comments is also informed by hermeneutics, which treats meaning as something that develops through interpretation rather than something that can simply be extracted from a text. Henrickson and Meroño-Peñuela describe hermeneutics as concerned with processes of understanding and meaning-making, which helped me think about my computational outputs not as final answers, but as another stage in interpretation.</p>
+<p>Pinell’s discussion of Gadamer is also useful for this project because it emphasizes that language is situated within context and community. In r/LetsNotMeet, a comment does not exist independently from the story, the other comments around it, or the community’s expectations about danger. This helps explain why the same word can perform different interpretive functions depending on where and how it appears.</p>
+<p>Fitzpatrick’s discussion of digital hermeneutics also shaped how I think about distant and close reading. Computational analysis can make large-scale patterns visible, but those patterns still require human interpretation. In this project, computation narrows where I look, while close reading helps me understand what the language is actually doing.</p>
+<h3>The hermeneutic circle</h3>
+<p>This movement between the corpus and individual comments also helped me understand the hermeneutic circle more concretely. My initial understanding of the whole dataset shaped which individual comments I chose to examine, but reading those comments then changed how I understood the larger pattern. For example, I initially treated “doubt” as a possible marker of skepticism. Close reading showed that it could also reinforce certainty or discourage self-doubt. I then returned to the larger computational pattern with a revised understanding of what the keyword could represent. Rather than moving from computation to one final interpretation, the analysis developed through repeated movement between the whole corpus and its individual parts.</p>
+<p>Close reading complicated several of the patterns I initially found.</p>
+<p>The quantitative results suggested that direct responses were more associated with fear and validation, while replies were more associated with agreement, disagreement, and negotiation. That distinction remained useful, but individual comments showed that the categories overlap.</p>
+<p>A commenter could validate someone’s fear while questioning their explanation of what happened. Another could disagree with a specific interpretation while still believing the storyteller’s overall account.</p>
+<p>This was important because it prevented me from turning the project into a simple contrast between “believing” and “doubting.” The comments showed a much wider range of interpretive actions.</p>
+<p>The process of moving back and forth between the corpus and individual comments became one of the most important parts of the project.</p>
+<h3>AI and reproducibility</h3>
+<p>AI also played a role in my process, especially while developing and revising code.</p>
+<p>One thing I learned from using AI is that generated code can introduce decisions that are easy to overlook. In an earlier experiment, for example, AI selected parameters and a clustering approach that I had not specifically requested. The code still ran, but that did not mean I fully understood or agreed with every choice it made.</p>
+<p>This made me more careful about what I included in the final analysis. I returned to methods I could explain, checked outputs against the original data, and documented the decisions that shaped the final workflow.</p>
+<p>For me, reproducibility became more than simply making sure someone else could run the notebook. It also meant being able to explain why each analytical choice was made and how it affected the interpretation.</p>
+<p>The main lesson I take from this project is that computational analysis and close reading are most useful when they challenge one another.</p>
+<p>Large-scale analysis showed me patterns I would not have noticed on my own, while close reading prevented me from treating those patterns as complete explanations.</p>
+<p>The final project therefore became less about using computation to “prove” what Reddit commenters mean and more about using computation to identify places where interpretation becomes visible.</p>
+<p>That shift helped me see the comment section not simply as a collection of reactions, but as a space where meaning is continually produced, reinforced, revised, and contested.</p></section>
+<section id="selected-references"><h2>Selected references</h2>
+<p>Fitzpatrick, Noel. “Mischievous Hermes: Digital Hermeneutics and Stiegler’s Therapeutics.” Aesthetics, Digital Studies and Bernard Stiegler, edited by Noel Fitzpatrick, Néill O’Dwyer, and Michael O’Hara, Bloomsbury Academic, 2021.</p>
+<p>Henrickson, Leah, and Albert Meroño-Peñuela. “The Hermeneutics of Computer-Generated Texts.” Configurations, vol. 30, no. 2, 2022, pp. 115–139. doi.org/10.1353/con.2022.0008.</p>
+<p>Pinell, Phillip. “Does Artificial Intelligence Speak Our Language?: A Gadamerian Assessment of Generative Language Models.” Political Research Quarterly, vol. 77, no. 3, 2024, pp. 713–728. doi.org/10.1177/10659129241243038.</p>
+<p>100,000 comments from r/LetsNotMeet, drawn from 16,312 Reddit submissions and distributed as part of this course. Analysis code, documentation, and AI-use records: see the Code &amp; AI-Process Appendix submitted with this project.</p></section>
+
+<div class="end"><a class="back" href="../">All projects</a><a id="next" href="../water/">Next project</a></div>
+</article></div></main>
+<footer class="wrap"><span>Digital Humanities at Berkeley</span><a href="#">Back to top</a></footer>
+</body></html>
