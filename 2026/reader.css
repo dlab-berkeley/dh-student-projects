@@ -18,8 +18,9 @@ h1{font-size:clamp(2.25rem,5vw,4.35rem);max-width:24ch;text-wrap:balance}
 article{padding:0;min-width:0;overflow-wrap:anywhere}
 .credit,.note,figcaption{font-size:.93rem;color:#485b75;line-height:1.55}
 .credit{border-bottom:1px solid var(--rule);padding-bottom:22px}
-.note{border-left:3px solid #d99b35;padding:13px 18px;background:#fff8eb;margin:24px 0}
-.note b{display:block;color:var(--ink);margin-bottom:3px}
+.note{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:12px 0;margin:24px 0;font-style:italic}
+.note b{font-style:normal;font-weight:600;color:var(--ink)}
+.note b::after{content:'.'}
 section{scroll-margin-top:24px}
 article h2{font-size:clamp(1.92rem,3.25vw,2.82rem);letter-spacing:-.035em;line-height:1.14;margin:1.3em 0 .55em}
 article section:first-of-type h2{margin-top:.83em}
