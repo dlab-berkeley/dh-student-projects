@@ -26,7 +26,7 @@ article h2{font-size:clamp(1.92rem,3.25vw,2.82rem);letter-spacing:-.035em;line-h
 article section:first-of-type h2{margin-top:.83em}
 article h3{font-size:clamp(1.32rem,2.4vw,1.65rem);margin:1.25em 0 .65em;line-height:1.22}
 article p{font:clamp(1.1rem,1.55vw,1.265rem)/1.7 var(--serif);letter-spacing:.002em;margin:.86em 0;color:#1c2c43}
-#selected-references p{font:1rem/1.63 'Helvetica Neue',Arial,sans-serif;padding-left:1.1em;text-indent:-1.1em}
+#selected-references p{font:1rem/1.63 var(--sans);padding-left:1.1em;text-indent:-1.1em}
 figure{margin:2em 0}
 figure img{max-height:none;height:auto}
 figcaption{margin:12px 0 0}
